@@ -253,7 +253,11 @@ triaged in the verification phase.
   (+trufflehog). Runtime config comes from `--dart-define` (overview §7.1); production client
   IDs/secrets are injected from **GitHub Actions secrets** at build time.
 - **Least-privilege `GITHUB_TOKEN`:** `contents: read` default; escalate per-job only where
-  required (as `dependency-review` does).
+  required (as `dependency-review` does), with a comment on each write scope. Enforced by
+  `scripts/check-workflow-permissions.mjs` (the `workflow-permissions` job): it fails on a missing
+  or broader-than-read top-level block, a job `write-all`/`read-all`, or a job `write` scope that is
+  not on its allow-list. A new write grant means adding the job to that allow-list, with a reason,
+  in the same PR. `id-token: write` is allow-listed only for OIDC jobs (Scorecard publishing today).
 - **Deploys use OIDC**, not long-lived cloud credentials (relay/entitlement deploy).
 - **Signing keys:** Android uses **Play App Signing** (Google holds the app signing key; we
   hold only an upload key); Apple signing/notarization creds live in CI secrets / the Apple
