@@ -5,13 +5,16 @@ on:
     - cron: "30 4 * * 2"
   push:
     branches: [main]
-permissions: read-all
+# Least-privilege GITHUB_TOKEN (SN-CI-009): read-only by default, writes granted per job.
+permissions:
+  contents: read
 jobs:
   analysis:
     runs-on: ubuntu-latest
     permissions:
-      security-events: write
-      id-token: write
+      contents: read # checkout
+      security-events: write # upload the Scorecard SARIF to code scanning
+      id-token: write # OIDC token Scorecard uses to publish results (publish_results: true)
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
